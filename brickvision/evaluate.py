@@ -134,14 +134,15 @@ def score_singleton_point(points_yx, item, mask):
 
 
 def parse_open_answer(text):
-    """Free-form integer answer -> (pred | None, parse route). Tries the \\boxed{} content, the last line and the
-    whole reply as a bare number or number word, then the only integer or number word in the reply."""
+    """Free-form integer answer -> (pred | None, parse route). Tries the \\boxed{} content, the last line, the first
+    line and the whole reply as a bare number or number word, then the only integer or number word in the reply."""
     cleaned = (text or "").strip()
     if not cleaned:
         return None, "unparsed"
     no_markdown = re.sub(r"[*_`]", "", cleaned).strip()
     boxed = re.findall(r"\\boxed\s*\{([^{}]+)\}", no_markdown, flags=re.IGNORECASE)
-    candidates = boxed[-1:] + [line.strip() for line in no_markdown.splitlines() if line.strip()][-1:] + [no_markdown]
+    lines = [line.strip() for line in no_markdown.splitlines() if line.strip()]
+    candidates = boxed[-1:] + lines[-1:] + lines[:1] + [no_markdown]
     for candidate in candidates:
         value = re.sub(
             r"^(?:(?:the\s+)?(?:final\s+)?answer|the\s+color|the\s+count)\s*(?:is|:|=)?\s*",
